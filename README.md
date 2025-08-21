@@ -17,13 +17,3 @@ You can upload your own songs, build playlists, control playback, and even **sea
   Preset quick searches: **Lata Mangeshkar**, **Kishore Kumar**, **Mohammed Rafi**, **Old Bollywood**, **Hindi Ghazal**
 
 ---
-
-## 📸 Screenshots
-
-### Main Player UI
-![Player UI](docs/screenshot_main.png)
-
-### Bollywood Search
-![Bollywood Search](docs/screenshot_search.png)
-
----
