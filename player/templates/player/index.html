@@ -1,0 +1,153 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>🎵 Abhi Music Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'player/app.css' %}">
+</head>
+<body class="bg-[#0D1117] text-[#F0F6FC] min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-6">
+    <header class="text-center mb-6">
+      <h1 class="text-3xl font-bold">✨ Abhi Music Player</h1>
+      <p class="text-slate-400">Upload songs, search your library, or find Bollywood old songs</p>
+    </header>
+
+    <!-- Now Playing -->
+    <section class="bg-[#161B22] rounded-2xl p-4 mb-6 shadow">
+      <div class="flex gap-4 items-center">
+        <div id="cover" class="w-28 h-28 rounded-xl bg-[#21262D] flex items-center justify-center text-5xl">♪</div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 text-sky-400 mb-1">
+            <span>🎵</span><span id="status" class="text-slate-400">Ready</span>
+          </div>
+          <div id="title" class="text-xl font-semibold truncate">No song selected</div>
+          <div id="artist" class="text-slate-400 truncate">Unknown Artist</div>
+          <div id="album" class="text-slate-500 truncate">Unknown Album</div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="flex justify-between text-xs text-slate-400 mb-2">
+          <span id="timeCurrent">00:00</span>
+          <span id="timeTotal">00:00</span>
+        </div>
+        <div id="progressBar" class="h-2 bg-[#21262D] rounded overflow-hidden cursor-pointer">
+          <div id="progressFill" class="h-full w-0 bg-sky-500"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="bg-[#161B22] rounded-2xl py-5 mb-6 shadow">
+      <div class="flex flex-col items-center gap-4">
+        <div class="flex items-center gap-5">
+          <button type="button" id="prevBtn" class="btn-circle" title="Previous">
+            <svg viewBox="0 0 24 24" class="icon"><path fill="currentColor" d="M11 18V6l-8.5 6L11 18zM13 6v12l8.5-6L13 6z"/></svg>
+          </button>
+          <button type="button" id="playBtn" class="btn-circle btn-main" title="Play/Pause">
+            <svg id="playIcon" viewBox="0 0 100 100" class="icon">
+              <polygon points="35,25 35,75 75,50" fill="currentColor"/>
+            </svg>
+            <svg id="pauseIcon" viewBox="0 0 100 100" class="icon hidden">
+              <rect x="30" y="25" width="14" height="50" rx="3" ry="3" fill="currentColor"/>
+              <rect x="56" y="25" width="14" height="50" rx="3" ry="3" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" id="stopBtn" class="btn-circle" title="Stop">
+            <svg viewBox="0 0 24 24" class="icon"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+          </button>
+          <button type="button" id="nextBtn" class="btn-circle" title="Next">
+            <svg viewBox="0 0 24 24" class="icon"><path fill="currentColor" d="M13 6v12l8.5-6L13 6zM11 6v12L2.5 12L11 6z"/></svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">🔊</span>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" class="w-48 accent-sky-500">
+          </div>
+          <button type="button" id="shuffleBtn" class="btn-pill" title="Shuffle">🔀</button>
+          <button type="button" id="repeatBtn" class="btn-pill" title="Repeat">🔁</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-[#161B22] rounded-2xl p-4 shadow">
+      <!-- Upload -->
+      <form action="{% url 'player:upload' %}" method="post" enctype="multipart/form-data" class="mb-4">
+        {% csrf_token %}
+        <div class="flex items-center gap-3">
+          <input type="file" name="files" multiple class="file-input" />
+          <button class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-white">Upload</button>
+          <span class="text-slate-400 text-sm">MP3 / M4A / FLAC</span>
+        </div>
+      </form>
+
+      <!-- Local title search -->
+      <div class="mb-3">
+        <input id="searchInput" type="text" placeholder="Search your library (title) — Enter to play"
+               class="w-full bg-[#21262D] text-slate-100 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600">
+      </div>
+
+      <!-- Bollywood (old songs) -->
+      <div class="mb-4">
+        <div class="flex gap-2">
+          <input id="bollySearchInput" type="text"
+                 placeholder="Search Bollywood / Hindi old songs (Internet Archive)"
+                 class="flex-1 bg-[#21262D] text-slate-100 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-rose-600">
+          <button id="bollySearchBtn" type="button"
+                  class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 transition text-white">
+            Search
+          </button>
+        </div>
+
+        <!-- Preset chips (click to fill input and search) -->
+        <div class="flex flex-wrap gap-2 mt-2 text-xs">
+          <button type="button" class="bolly-chip px-2 py-1 rounded bg-[#21262D] hover:bg-[#2a3139]" data-term="Lata Mangeshkar">Lata Mangeshkar</button>
+          <button type="button" class="bolly-chip px-2 py-1 rounded bg-[#21262D] hover:bg-[#2a3139]" data-term="Kishore Kumar">Kishore Kumar</button>
+          <button type="button" class="bolly-chip px-2 py-1 rounded bg-[#21262D] hover:bg-[#2a3139]" data-term="Mohammed Rafi">Mohammed Rafi</button>
+          <button type="button" class="bolly-chip px-2 py-1 rounded bg-[#21262D] hover:bg-[#2a3139]" data-term="Old Bollywood">Old Bollywood</button>
+          <button type="button" class="bolly-chip px-2 py-1 rounded bg-[#21262D] hover:bg-[#2a3139]" data-term="Hindi Ghazal">Hindi Ghazal</button>
+        </div>
+
+        <p class="text-[11px] text-slate-500 mt-1">
+          Results are full tracks hosted on Internet Archive; availability varies.
+        </p>
+        <div id="bollyResults" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Playlist -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="trackList">
+        {% for t in tracks %}
+        <button
+          type="button"
+          data-file="{% url 'player:stream' t.id %}"
+          data-title="{{ t.title }}"
+          data-artist="{{ t.artist }}"
+          data-album="{{ t.album }}"
+          {% if t.cover %}data-cover="{{ t.cover.url }}"{% endif %}
+          class="track-row"
+        >
+          {% if t.cover %}
+            <img src="{{ t.cover.url }}" class="w-12 h-12 rounded-lg object-cover bg-[#21262D]">
+          {% else %}
+            <div class="w-12 h-12 rounded-lg bg-[#21262D] flex items-center justify-center text-slate-400">♪</div>
+          {% endif %}
+          <div class="flex-1 text-left">
+            <div class="font-medium truncate">{{ t.title }}</div>
+            <div class="text-sm text-slate-400 truncate">{{ t.artist }}</div>
+          </div>
+          <div class="text-xs text-slate-500">{{ t.duration_mmss }}</div>
+        </button>
+        {% empty %}
+        <div class="text-slate-500">No tracks yet. Upload some music above 🎧</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script src="{% static 'player/app.js' %}"></script>
+</body>
+</html>

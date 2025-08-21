@@ -1,0 +1,10 @@
+
+.btn-circle{
+  @apply w-14 h-14 rounded-full bg-sky-600 hover:bg-sky-500 flex items-center justify-center transition shadow-md;
+  color:white;
+}
+.btn-main{ @apply w-20 h-20 bg-gradient-to-r from-rose-400 to-teal-400; }
+.btn-pill{ @apply px-3 py-1 rounded-full bg-[#21262D] text-slate-300 hover:text-white hover:bg-sky-600 transition; }
+.icon{ width: 28px; height: 28px; display:block; }
+.track-row{ @apply flex items-center gap-3 p-2 rounded-xl bg-[#21262D] hover:bg-[#1F6FEB]/20 transition; }
+.file-input{ @apply block text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-500; }
